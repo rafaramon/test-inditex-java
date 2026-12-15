@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: prices
+  datasource:
+    url: jdbc:h2:mem:prices
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+
+security:
+  api-key:
+    secret: ${API_KEY_SECRET:change-me-this-is-a-local-development-secret-key}
