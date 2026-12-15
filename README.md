@@ -29,6 +29,23 @@ docker build -t prices-api .
 docker run --rm -p 8080:8080 prices-api
 ```
 
+### With make
+
+The `Makefile` wraps the same commands:
+
+| Target              | What it does                                         |
+|---------------------|------------------------------------------------------|
+| `make run`          | Runs the application locally with Gradle             |
+| `make docker-build` | Builds the `prices-api` Docker image                 |
+| `make docker-run`   | Builds the image and runs it in a container          |
+| `make` / `make help`| Lists the targets                                    |
+
+`PORT` (default 8080) and `API_KEY_SECRET` can be passed to `run` and `docker-run`:
+
+```bash
+make docker-run PORT=9090 API_KEY_SECRET=<your-secret>
+```
+
 The database is created and loaded at startup from `src/main/resources/schema.sql` and `data.sql` with the sample data of the exercise.
 
 ## Use
