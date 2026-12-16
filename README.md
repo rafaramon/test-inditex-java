@@ -2,6 +2,7 @@
 
 > Technical test for a job interview with GFT for a position at Inditex, December 2026.
 > The original statement is in [TEST-DESCRIPTION.txt](TEST-DESCRIPTION.txt).
+> Developed with the assistance of [Claude Code](https://claude.com/claude-code), see [AI assistance](#ai-assistance).
 
 REST service that returns the final price (PVP) and the price list to apply to a brand product at a given date.
 When several price lists overlap, the one with the highest priority wins.
@@ -202,3 +203,11 @@ The OpenAPI document is generated from the code by springdoc and served at `/v3/
 The `PRICES` table follows the exercise, with an `ID` surrogate key and an index on `(BRAND_ID, PRODUCT_ID, START_DATE, END_DATE)`.
 Dates are `TIMESTAMP` without time zone and are exchanged as ISO-8601 local date-times (`2020-06-14T10:00:00`), as in the sample data.
 Prices are `DECIMAL(10, 2)` mapped to `BigDecimal`.
+
+## AI assistance
+
+This project was developed with the support of [Claude Code](https://claude.com/claude-code), Anthropic's AI coding assistant.
+
+- The design decisions (hexagonal architecture, test strategy, security approach) were mine; Claude Code helped implement, refactor and document them.
+- Every change was reviewed before being committed, and the build only passes when the four test suites and the architecture rules pass.
+- All commits were made by me after reviewing the changes.
