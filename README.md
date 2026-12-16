@@ -6,11 +6,11 @@
 REST service that returns the final price (PVP) and the price list to apply to a brand product at a given date.
 When several price lists overlap, the one with the highest priority wins.
 
-Built with Java 17, Spring Boot 4.2.0, Gradle (Groovy DSL), Spring Data JPA, an in-memory H2 database and JWT api-key security.
+Built with Java 21, Spring Boot 4.2.0, Gradle (Groovy DSL), Spring Data JPA, an in-memory H2 database and JWT api-key security.
 
 ## Requirements
 
-- JDK 17 (the Gradle wrapper downloads everything else)
+- JDK 21 (the Gradle wrapper downloads everything else)
 - Docker (optional)
 
 ## Run
