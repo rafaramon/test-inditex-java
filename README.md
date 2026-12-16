@@ -121,20 +121,29 @@ An api-key is only accepted by an instance that uses the secret it was signed wi
 
 ## Test
 
+The tests are split into four [Gradle JVM test suites](https://docs.gradle.org/current/userguide/jvm_test_suite_plugin.html), each with its own source set, dependencies and task:
+
 ```bash
-./gradlew test
+./gradlew archTest         # architecture rules on the production classes
+./gradlew test             # unit tests, no Spring context
+./gradlew integrationTest  # Spring slices against H2 and MockMvc
+./gradlew acceptanceTest   # Karate features against the running server
+./gradlew check            # the four suites, in that order
 ```
 
-| Level        | Class / file                                                | What it covers                                                          |
-|--------------|-------------------------------------------------------------|-------------------------------------------------------------------------|
-| Unit         | `PriceTest`, `DateRangeTest`                                | Validation of the price and its value objects                           |
-| Unit         | `FindApplicablePriceTest`                                   | Priority rule and price not found                                       |
-| Slice        | `PriceQueryTest` (`@DataJpaTest`)                           | Query on H2, inclusive date ranges, mapping to the domain               |
-| Slice        | `PriceControllerTest` (`@WebMvcTest`)                       | HTTP contract and error handling (400, 404)                             |
-| Architecture | `HexagonalArchitectureTest` (ArchUnit)                      | Dependency direction between layers, framework-free core                |
-| End to end   | `PricesE2ETest` + `src/test/resources/karate/*.feature`     | The 5 requested cases plus 404, 400 and 401 against the running server  |
+| Suite       | Source set            | Class / file                           | What it covers                                                         |
+|-------------|-----------------------|----------------------------------------|------------------------------------------------------------------------|
+| Arch        | `src/archTest`        | `HexagonalArchitectureTest` (ArchUnit) | Dependency direction between layers, framework-free core               |
+| Unit        | `src/test`            | `PriceTest`, `DateRangeTest`           | Validation of the price and its value objects                          |
+| Unit        | `src/test`            | `FindApplicablePriceTest`              | Priority rule and price not found                                      |
+| Integration | `src/integrationTest` | `PriceQueryTest` (`@DataJpaTest`)      | Query on H2, inclusive date ranges, mapping to the domain              |
+| Integration | `src/integrationTest` | `PriceControllerTest` (`@WebMvcTest`)  | HTTP contract and error handling (400, 404)                            |
+| Acceptance  | `src/acceptanceTest`  | `PricesE2ETest` + `karate/*.feature`   | The 5 requested cases plus 404, 400 and 401 against the running server |
 
-The end-to-end tests start the application on a random port and run the [Karate](https://karatelabs.io) features against it over real HTTP, with JWT api-keys signed at runtime.
+Test data shared between the unit and integration suites, such as `PriceMother`, lives in `src/testFixtures`.
+The architecture suite does not see it, so ArchUnit only analyzes production classes.
+
+The acceptance tests start the application on a random port and run the [Karate](https://karatelabs.io) features against it over real HTTP, with JWT api-keys signed at runtime.
 The HTML report is written to `build/karate-reports/karate-summary.html`.
 
 The 5 requested cases (product 35455, brand 1):

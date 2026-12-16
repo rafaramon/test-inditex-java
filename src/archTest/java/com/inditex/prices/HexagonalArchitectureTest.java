@@ -3,12 +3,11 @@ package com.inditex.prices;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 
-import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
 
-@AnalyzeClasses(packages = "com.inditex.prices", importOptions = ImportOption.DoNotIncludeTests.class)
+@AnalyzeClasses(packages = "com.inditex.prices")
 class HexagonalArchitectureTest {
 
     @ArchTest

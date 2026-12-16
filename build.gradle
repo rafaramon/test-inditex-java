@@ -2,6 +2,7 @@ import org.springframework.boot.gradle.plugin.SpringBootPlugin
 
 plugins {
     id 'java'
+    id 'java-test-fixtures'
     id 'org.springframework.boot' version '4.2.0'
 }
 
@@ -27,27 +28,80 @@ dependencies {
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0'
     runtimeOnly 'com.h2database:h2'
 
-    testImplementation platform(SpringBootPlugin.BOM_COORDINATES)
-    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
-    testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
-    testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
-    testImplementation 'io.karatelabs:karate-junit5:1.5.2'
-    testImplementation 'com.tngtech.archunit:archunit-junit5:1.5.1'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testFixturesImplementation platform(SpringBootPlugin.BOM_COORDINATES)
 }
 
-tasks.named('test') {
-    useJUnitPlatform()
+testing.suites.withType(JvmTestSuite).configureEach {
+    useJUnitJupiter()
+    dependencies {
+        implementation platform(SpringBootPlugin.BOM_COORDINATES)
+    }
+}
+
+testing.suites.register('archTest', JvmTestSuite) {
+    dependencies {
+        implementation project()
+        implementation 'com.tngtech.archunit:archunit-junit5:1.5.1'
+    }
+}
+
+testing.suites.named('test', JvmTestSuite) {
+    dependencies {
+        implementation testFixtures(project())
+        implementation 'org.mockito:mockito-junit-jupiter'
+    }
+    targets.configureEach {
+        testTask.configure {
+            shouldRunAfter(tasks.named('archTest'))
+        }
+    }
+}
+
+testing.suites.register('integrationTest', JvmTestSuite) {
+    dependencies {
+        implementation project()
+        implementation testFixtures(project())
+        implementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+        implementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
+        implementation 'org.springframework.boot:spring-boot-starter-security-test'
+    }
+    targets.configureEach {
+        testTask.configure {
+            shouldRunAfter(tasks.named('test'))
+        }
+    }
+}
+
+testing.suites.register('acceptanceTest', JvmTestSuite) {
+    dependencies {
+        implementation project()
+        implementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+        implementation 'org.springframework.security:spring-security-oauth2-jose'
+        implementation 'io.karatelabs:karate-junit5:1.5.2'
+    }
+    targets.configureEach {
+        testTask.configure {
+            shouldRunAfter(tasks.named('integrationTest'))
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn 'archTest', 'integrationTest', 'acceptanceTest'
+}
+
+tasks.withType(Test).configureEach {
     testLogging {
         events 'passed', 'skipped', 'failed'
         exceptionFormat = 'full'
     }
     def summaryLogger = logger
+    def suiteName = name
     addTestListener(new TestListener() {
         @Override
         void afterSuite(TestDescriptor suite, TestResult result) {
             if (suite.parent == null) {
-                summaryLogger.lifecycle("Tests: ${result.testCount}, passed: ${result.successfulTestCount}, " +
+                summaryLogger.lifecycle("${suiteName} - tests: ${result.testCount}, passed: ${result.successfulTestCount}, " +
                         "failed: ${result.failedTestCount}, skipped: ${result.skippedTestCount} - ${result.resultType}")
             }
         }
